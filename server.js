@@ -6,11 +6,34 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const CLOUDINARY_CLOUD_NAME = String(process.env.CLOUDINARY_CLOUD_NAME || '').trim();
+const CLOUDINARY_API_KEY = String(process.env.CLOUDINARY_API_KEY || '').trim();
+const CLOUDINARY_API_SECRET = String(process.env.CLOUDINARY_API_SECRET || '').trim();
+const CLOUDINARY_FOLDER = String(process.env.CLOUDINARY_FOLDER || '').trim().replace(/^\/+|\/+$/g, '') || 'lativo';
+const cloudinarySettings = [CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET];
+const isCloudinaryConfigured = cloudinarySettings.every(Boolean);
+
+if (cloudinarySettings.some(Boolean) && !isCloudinaryConfigured) {
+  throw new Error('Configura CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY y CLOUDINARY_API_SECRET juntos');
+}
+if (IS_PRODUCTION && !isCloudinaryConfigured) {
+  throw new Error('En producción debes configurar las credenciales de Cloudinary');
+}
+if (isCloudinaryConfigured) {
+  cloudinary.config({
+    cloud_name: CLOUDINARY_CLOUD_NAME,
+    api_key: CLOUDINARY_API_KEY,
+    api_secret: CLOUDINARY_API_SECRET,
+    secure: true
+  });
+}
+
 const FRONTEND_ORIGINS = new Set(
   String(process.env.FRONTEND_ORIGIN || '')
     .split(',')
@@ -131,7 +154,7 @@ const modelUpload = multer({
 });
 
 const mediaUpload = multer({
-  storage: multer.diskStorage({
+  storage: isCloudinaryConfigured ? createCloudinaryStorage() : multer.diskStorage({
     destination: mediaDirectory,
     filename: (req, file, callback) => {
       const originalName = path.basename(file.originalname || 'media');
@@ -164,7 +187,7 @@ const mediaUpload = multer({
 });
 
 const logoUpload = multer({
-  storage: multer.diskStorage({
+  storage: isCloudinaryConfigured ? createCloudinaryStorage('image') : multer.diskStorage({
     destination: mediaDirectory,
     filename: (req, file, callback) => {
       const originalName = path.basename(file.originalname || 'logo');
@@ -187,6 +210,73 @@ const logoUpload = multer({
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function createCloudinaryStorage(forcedResourceType = '') {
+  return {
+    _handleFile(req, file, callback) {
+      const isVideo = forcedResourceType === 'video'
+        || (!forcedResourceType && (String(file.mimetype || '').startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.originalname)));
+      const resourceType = forcedResourceType || (isVideo ? 'video' : 'image');
+      const originalName = path.basename(file.originalname || 'media');
+      const safeBase = path.basename(originalName, path.extname(originalName))
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+        .toLowerCase() || 'media';
+      const publicId = `${Date.now()}-${safeBase}-${crypto.randomBytes(6).toString('hex')}`;
+      const uploadOptions = {
+        folder: CLOUDINARY_FOLDER,
+        public_id: publicId,
+        resource_type: resourceType,
+        overwrite: false
+      };
+      let completed = false;
+      const finish = (error, result) => {
+        if (completed) return;
+        completed = true;
+        if (error) return callback(error);
+        if (!result?.secure_url || !result.public_id || !result.resource_type) {
+          return callback(new Error('Cloudinary no devolvió los datos del archivo subido'));
+        }
+        callback(null, {
+          filename: result.public_id,
+          path: result.secure_url,
+          url: result.secure_url,
+          public_id: result.public_id,
+          resource_type: result.resource_type,
+          format: result.format,
+          size: result.bytes
+        });
+      };
+
+      try {
+        const uploadStream = resourceType === 'video'
+          ? cloudinary.uploader.upload_chunked_stream(uploadOptions, finish)
+          : cloudinary.uploader.upload_stream(uploadOptions, finish);
+        file.cloudinaryUploadStream = uploadStream;
+        file.stream.once('error', (error) => {
+          file.stream.unpipe(uploadStream);
+          if (!uploadStream.destroyed) uploadStream.destroy(error);
+          finish(error);
+        });
+        uploadStream.once('error', (error) => {
+          file.stream.unpipe(uploadStream);
+          finish(error);
+        });
+        file.stream.pipe(uploadStream);
+      } catch (error) {
+        finish(error);
+      }
+    },
+    _removeFile(req, file, callback) {
+      if (file.cloudinaryUploadStream && !file.cloudinaryUploadStream.destroyed) {
+        file.stream.unpipe(file.cloudinaryUploadStream);
+        file.cloudinaryUploadStream.destroy();
+      }
+      if (!file.public_id) return callback(null);
+      cloudinary.uploader.destroy(file.public_id, { resource_type: file.resource_type }, (error) => callback(error));
+    }
+  };
 }
 
 // Configuración de la base de datos
@@ -701,6 +791,7 @@ function normalizeStoredMediaUrl(url) {
   if (!url) return '';
 
   const candidate = String(url).trim().replace(/\\/g, '/');
+  if (/^https:\/\/res\.cloudinary\.com\//i.test(candidate)) return candidate;
   const withoutOrigin = candidate.replace(/^https?:\/\/[^/]+/i, '');
   const normalized = withoutOrigin.replace(/^\/+/, '');
 
@@ -735,6 +826,47 @@ function normalizeStoredMediaUrl(url) {
   }
 
   return `/${normalized}`;
+}
+
+function getCloudinaryAsset(url) {
+  if (!isCloudinaryConfigured) return null;
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(String(url || ''));
+  } catch {
+    return null;
+  }
+  if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname !== 'res.cloudinary.com') return null;
+
+  const segments = parsedUrl.pathname.split('/').filter(Boolean);
+  if (segments[0] !== CLOUDINARY_CLOUD_NAME) return null;
+  const resourceType = segments[1];
+  if (!['image', 'video', 'raw'].includes(resourceType)) return null;
+
+  const uploadIndex = segments.indexOf('upload');
+  if (uploadIndex < 0) return null;
+  const versionIndex = segments.findIndex((segment, index) => index > uploadIndex && /^v\d+$/.test(segment));
+  if (versionIndex < 0) return null;
+
+  const publicIdSegments = segments.slice(versionIndex + 1);
+  if (!publicIdSegments.length) return null;
+  const lastSegment = publicIdSegments[publicIdSegments.length - 1];
+  publicIdSegments[publicIdSegments.length - 1] = lastSegment.replace(/\.[^.]+$/, '');
+  const publicId = publicIdSegments.join('/');
+  if (!publicId) return null;
+
+  return { publicId, resourceType };
+}
+
+function isValidStoreLogoUrl(url) {
+  if (url.startsWith('/images/media/')) {
+    return /\.(jpg|jpeg|png|webp|avif|gif)$/i.test(url);
+  }
+
+  const cloudinaryAsset = getCloudinaryAsset(url);
+  return cloudinaryAsset?.resourceType === 'image'
+    && /\.(jpg|jpeg|png|webp|avif|gif)$/i.test(new URL(url).pathname);
 }
 
 function getProductMediaUrls(product) {
@@ -784,7 +916,9 @@ async function queueUnreferencedProductMedia(connection, product) {
     const logoUrl = normalizeStoredMediaUrl(setting.setting_value);
     if (logoUrl) referencedUrls.add(logoUrl);
   });
-  const orphanedUrls = mediaUrls.filter((url) => !referencedUrls.has(url) && getStoredMediaPath(url));
+  const orphanedUrls = mediaUrls.filter((url) => (
+    !referencedUrls.has(url) && (getStoredMediaPath(url) || getCloudinaryAsset(url))
+  ));
 
   for (const mediaUrl of orphanedUrls) {
     await connection.query(
@@ -818,14 +952,25 @@ async function processMediaCleanupQueue(targetUrls = null) {
       continue;
     }
 
+    const cloudinaryAsset = getCloudinaryAsset(mediaUrl);
     const filePath = getStoredMediaPath(mediaUrl);
-    if (!filePath) {
+    if (!cloudinaryAsset && !filePath) {
       await pool.query('DELETE FROM media_cleanup_queue WHERE media_url = ?', [entry.media_url]);
       continue;
     }
 
     try {
-      await fs.promises.unlink(filePath);
+      if (cloudinaryAsset) {
+        const deletion = await cloudinary.uploader.destroy(cloudinaryAsset.publicId, {
+          resource_type: cloudinaryAsset.resourceType,
+          invalidate: true
+        });
+        if (!['ok', 'not found'].includes(deletion.result)) {
+          throw new Error(`Cloudinary respondió: ${deletion.result || 'resultado desconocido'}`);
+        }
+      } else {
+        await fs.promises.unlink(filePath);
+      }
       result.removed += 1;
     } catch (error) {
       if (error.code !== 'ENOENT') {
@@ -846,7 +991,8 @@ async function processMediaCleanupQueue(targetUrls = null) {
 async function removeUnusedStoreLogo(url) {
   const mediaUrl = normalizeStoredMediaUrl(url);
   const filePath = getStoredMediaPath(mediaUrl);
-  if (!mediaUrl || !filePath) return;
+  const cloudinaryAsset = getCloudinaryAsset(mediaUrl);
+  if (!mediaUrl || (!filePath && !cloudinaryAsset)) return;
 
   const [settingReferences] = await pool.query(
     'SELECT setting_key FROM app_settings WHERE setting_value = ?',
@@ -855,7 +1001,17 @@ async function removeUnusedStoreLogo(url) {
   if (settingReferences.length || await isMediaUrlStillReferenced(mediaUrl)) return;
 
   try {
-    await fs.promises.unlink(filePath);
+    if (cloudinaryAsset) {
+      const deletion = await cloudinary.uploader.destroy(cloudinaryAsset.publicId, {
+        resource_type: cloudinaryAsset.resourceType,
+        invalidate: true
+      });
+      if (!['ok', 'not found'].includes(deletion.result)) {
+        throw new Error(`Cloudinary respondió: ${deletion.result || 'resultado desconocido'}`);
+      }
+    } else {
+      await fs.promises.unlink(filePath);
+    }
   } catch (error) {
     if (error.code !== 'ENOENT') console.error('No se pudo eliminar el logo anterior:', error.message);
   }
@@ -1058,10 +1214,18 @@ app.post('/api/admin/upload-model', (req, res) => {
 app.post('/api/admin/upload-media', (req, res) => {
   mediaUpload.single('media')(req, res, (error) => {
     if (error) {
-      const message = error.code === 'LIMIT_FILE_SIZE'
-        ? 'El archivo supera el límite de 300 MB'
-        : error.message;
-      return res.status(400).json({ error: message });
+      if (error.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'El archivo supera el límite de 300 MB' });
+      }
+      if (error instanceof multer.MulterError || error.message.startsWith('Formato no permitido')) {
+        return res.status(400).json({ error: error.message });
+      }
+      console.error('Error subiendo contenido multimedia:', error.message);
+      return res.status(isCloudinaryConfigured ? 502 : 500).json({
+        error: isCloudinaryConfigured
+          ? 'No se pudo subir el archivo a Cloudinary'
+          : error.message
+      });
     }
     const uploadedFile = req.file;
     if (!uploadedFile) {
@@ -1069,21 +1233,35 @@ app.post('/api/admin/upload-media', (req, res) => {
       return res.status(400).json({ error: 'Debes seleccionar una imagen o video' });
     }
     const extension = path.extname(uploadedFile.originalname).toLowerCase();
-    const type = ['.mp4', '.webm', '.mov'].includes(extension) ? 'video' : 'image';
-    res.status(201).json({ url: `/images/media/${uploadedFile.filename}`, type, filename: uploadedFile.originalname });
+    const type = uploadedFile.resource_type === 'video' || ['.mp4', '.webm', '.mov'].includes(extension)
+      ? 'video'
+      : 'image';
+    const url = uploadedFile.url || `/images/media/${uploadedFile.filename}`;
+    res.status(201).json({ url, type, filename: uploadedFile.originalname });
   });
 });
 
 app.post('/api/admin/upload-store-logo', (req, res) => {
   logoUpload.single('logo')(req, res, (error) => {
     if (error) {
-      const message = error.code === 'LIMIT_FILE_SIZE'
-        ? 'El logo supera el límite de 10 MB'
-        : error.message;
-      return res.status(400).json({ error: message });
+      if (error.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'El logo supera el límite de 10 MB' });
+      }
+      if (error instanceof multer.MulterError || error.message.startsWith('El logo debe ser')) {
+        return res.status(400).json({ error: error.message });
+      }
+      console.error('Error subiendo logo de tienda:', error.message);
+      return res.status(isCloudinaryConfigured ? 502 : 500).json({
+        error: isCloudinaryConfigured
+          ? 'No se pudo subir el logo a Cloudinary'
+          : error.message
+      });
     }
     if (!req.file) return res.status(400).json({ error: 'Selecciona una imagen para el logo' });
-    res.status(201).json({ url: `/images/media/${req.file.filename}`, filename: req.file.originalname });
+    res.status(201).json({
+      url: req.file.url || `/images/media/${req.file.filename}`,
+      filename: req.file.originalname
+    });
   });
 });
 
@@ -1175,7 +1353,7 @@ app.put('/api/admin/settings/store', async (req, res) => {
   if (storeName && (storeName.length < 2 || storeName.length > 80)) {
     return res.status(400).json({ error: 'Si defines un nombre, debe tener entre 2 y 80 caracteres' });
   }
-  if (storeLogoUrl && (!storeLogoUrl.startsWith('/images/media/') || !/\.(jpg|jpeg|png|webp|avif|gif)$/i.test(storeLogoUrl))) {
+  if (storeLogoUrl && !isValidStoreLogoUrl(storeLogoUrl)) {
     return res.status(400).json({ error: 'La URL del logo no es válida' });
   }
   try {
