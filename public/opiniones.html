@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opiniones | Vitrina</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="styles.css?v=100">
+  <link rel="stylesheet" href="catalog-pages.css?v=10">
+</head>
+<body class="reviews-page">
+  <header class="page-header">
+    <div class="page-brand">
+      <img id="reviews-store-logo" class="page-store-logo" src="" alt="Logo de la tienda" hidden>
+      <div><span class="catalog-kicker">Experiencias reales</span><h1 id="reviews-store-name">Opiniones</h1></div>
+    </div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a class="site-nav-link site-nav-home" href="index.html">
+        <svg class="site-nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <a class="site-nav-link" href="catalogo.html">Destacados</a>
+      <a class="site-nav-link is-active" href="opiniones.html" aria-current="page">Opiniones</a>
+      <a class="site-nav-link" href="preguntas-frecuentes.html">Preguntas frecuentes</a>
+      <a id="header-cart-button" class="header-cart-button" href="cart.html" aria-label="Ir al carrito">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 5h2l1.6 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+        </svg>
+        <span>Carrito</span>
+        <strong id="header-cart-count">0</strong>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+      </button>
+    </nav>
+  </header>
+  <main class="reviews-page-main">
+    <section id="reviews-page-section" class="reviews-section" aria-labelledby="reviews-page-title" hidden>
+      <div class="reviews-heading">
+        <div><span class="catalog-kicker">Experiencias reales</span><h2 id="reviews-page-title">Opiniones del producto</h2></div>
+        <div id="reviews-summary" class="reviews-summary" aria-live="polite"></div>
+      </div>
+      <div class="reviews-carousel">
+        <button class="reviews-carousel-control" type="button" data-reviews-direction="previous" aria-label="Ver opiniones anteriores" disabled>‹</button>
+        <div id="reviews-list" class="reviews-list" aria-live="polite" aria-label="Opiniones de clientes" tabindex="0"></div>
+        <button class="reviews-carousel-control" type="button" data-reviews-direction="next" aria-label="Ver más opiniones" disabled>›</button>
+      </div>
+      <div id="reviews-carousel-dots" class="reviews-carousel-dots" aria-label="Navegación de opiniones"></div>
+      <form id="review-form" class="review-form">
+        <div class="review-form-intro">
+          <div class="review-form-heading"><span class="catalog-kicker">Tu experiencia</span><h3>Cuéntanos cómo fue</h3><p>Tu opinión ayuda a otras personas a elegir con más confianza.</p></div>
+          <div class="review-rating-field"><span>Tu calificación</span><div id="review-rating" class="review-rating" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+            <button type="button" data-rating="1" role="radio" aria-label="1 estrella" aria-checked="false">★</button><button type="button" data-rating="2" role="radio" aria-label="2 estrellas" aria-checked="false">★</button><button type="button" data-rating="3" role="radio" aria-label="3 estrellas" aria-checked="false">★</button><button type="button" data-rating="4" role="radio" aria-label="4 estrellas" aria-checked="false">★</button><button type="button" data-rating="5" role="radio" aria-label="5 estrellas" aria-checked="false">★</button>
+          </div></div>
+          <span class="review-form-note">Se revisa antes de publicarse</span>
+        </div>
+        <div class="review-form-fields"><div class="review-form-grid"><label>Tu nombre<input name="reviewer_name" type="text" minlength="2" maxlength="100" required placeholder="Cómo te llamas"></label><label>Correo <small>(opcional)</small><input name="reviewer_email" type="email" maxlength="160" placeholder="tu-correo@ejemplo.com"></label></div><label>Comentario<textarea name="comment" rows="4" minlength="10" maxlength="2000" required placeholder="¿Qué te pareció el producto?"></textarea></label><div class="review-form-actions"><p id="review-form-message" class="review-form-message" role="status"></p><button class="review-submit" type="submit">Publicar mi opinión</button></div></div>
+      </form>
+    </section>
+  </main>
+  <script src="config.js?v=1"></script>
+  <script src="favicon.js?v=1"></script>
+  <script src="theme-control.js?v=3"></script>
+  <script src="reviews-page.js?v=3"></script>
+</body>
+</html>

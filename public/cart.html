@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | Vitrina</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="styles.css?v=100">
+  <link rel="stylesheet" href="cart-page.css?v=21">
+</head>
+<body class="cart-page">
+  <header class="cart-header">
+    <div class="cart-brand">
+      <span id="cart-brand-fallback" class="cart-brand-mark" aria-hidden="true">B</span>
+      <img id="cart-store-logo" class="cart-store-logo" src="" alt="Logo de la tienda" hidden>
+      <div>
+        <span class="catalog-kicker">Tu compra</span>
+        <h1 id="cart-store-name">Carrito</h1>
+      </div>
+    </div>
+    <p id="cart-header-count">Revisa tus productos antes de continuar.</p>
+  </header>
+
+  <nav class="site-nav" aria-label="Navegación principal">
+    <a class="site-nav-link site-nav-home" href="index.html">
+      <svg class="site-nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" />
+        <path d="M9 21v-6h6v6" />
+      </svg>
+      <span>Inicio</span>
+    </a>
+    <a class="site-nav-link" href="catalogo.html">Destacados</a>
+    <a class="site-nav-link" href="opiniones.html">Opiniones</a>
+    <a class="site-nav-link" href="preguntas-frecuentes.html">Preguntas frecuentes</a>
+    <a id="header-cart-button" class="header-cart-button is-active" href="cart.html" aria-label="Ir al carrito" aria-current="page">
+      <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 5h2l1.6 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+      </svg>
+      <span>Carrito</span>
+      <strong id="header-cart-count">0</strong>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+    </button>
+  </nav>
+
+  <main class="cart-page-main">
+    <section class="cart-page-content" aria-labelledby="cart-page-title">
+      <div class="cart-page-title-row">
+        <div>
+          <span class="catalog-kicker">Pedido</span>
+          <h2 id="cart-page-title">Tu carrito</h2>
+        </div>
+        <button id="clear-cart" class="cart-text-button" type="button" hidden>Vaciar carrito</button>
+      </div>
+      <div id="cart-items" class="cart-page-items" aria-live="polite"></div>
+    </section>
+
+    <aside class="cart-page-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Resumen del pedido</h2>
+      <div class="cart-summary-row"><span>Productos</span><strong id="summary-items">0</strong></div>
+      <div class="cart-summary-row"><span>Subtotal</span><strong id="summary-subtotal">$0</strong></div>
+      <div class="cart-summary-row"><span>Envío</span><span id="summary-shipping">Se confirma por WhatsApp</span></div>
+      <div class="cart-summary-total"><span>Total</span><strong id="summary-total">$0</strong></div>
+      <button id="checkout-button" class="btn-primary cart-page-checkout" type="button" disabled>Pedir por WhatsApp</button>
+      <p class="cart-summary-note">En el siguiente paso te pediremos tus datos de entrega.</p>
+    </aside>
+  </main>
+
+  <section id="checkout-section" class="checkout-section" hidden aria-labelledby="checkout-title">
+    <div class="checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <button id="close-checkout" class="checkout-close" type="button" aria-label="Cerrar formulario">×</button>
+      <div class="checkout-heading">
+        <span class="catalog-kicker">Último paso</span>
+        <h2 id="checkout-title">Datos de entrega</h2>
+        <p>Completa tus datos y te llevaremos a WhatsApp para confirmar el pedido.</p>
+      </div>
+      <form id="order-form" class="checkout-form">
+        <label for="customer-name">Nombre completo</label>
+        <input id="customer-name" name="customer_name" type="text" autocomplete="name" required minlength="2" maxlength="120" placeholder="Tu nombre">
+        <label for="customer-phone">Teléfono</label>
+        <input id="customer-phone" name="customer_phone" type="tel" inputmode="numeric" autocomplete="tel" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="3001234567">
+        <label for="customer-email">Correo electrónico</label>
+        <input id="customer-email" name="customer_email" type="email" autocomplete="email" required maxlength="160" placeholder="tu-correo@ejemplo.com">
+        <label for="shipping-city">Ciudad</label>
+        <input id="shipping-city" name="shipping_city" type="text" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="Bogotá">
+        <label for="shipping-address">Dirección de envío</label>
+        <textarea id="shipping-address" name="shipping_address" autocomplete="street-address" required minlength="8" maxlength="240" rows="3" placeholder="Calle, número y barrio"></textarea>
+        <p id="order-form-message" class="order-form-message" role="alert"></p>
+        <button id="order-chat-button" class="btn-primary" type="submit">Enviar pedido por WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="cart-page-notification" class="cart-page-notification" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js?v=1"></script>
+  <script src="favicon.js?v=1"></script>
+  <script src="theme-control.js?v=3"></script>
+  <script type="module" src="cart-page.js?v=10"></script>
+</body>
+</html>

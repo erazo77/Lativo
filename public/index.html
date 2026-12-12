@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitrina</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="styles.css?v=100">
+  
+  <!-- Import map para Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.160.0",
+      "three/addons/loaders/GLTFLoader": "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader",
+      "three/addons/controls/OrbitControls": "https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls"
+    }
+  }
+  </script>
+</head>
+<body id="top">
+
+  <header>
+    <div class="store-header-row">
+      <div class="store-identity">
+        <img id="store-logo" class="store-logo" src="" alt="Logo de la tienda" hidden>
+        <h1 id="store-name-display">Tienda</h1>
+      </div>
+      <p>Encuentra lo que buscas con calidad, confianza y una compra fácil</p>
+    </div>
+  </header>
+
+  <nav class="site-nav" aria-label="Navegación principal">
+      <a class="site-nav-link site-nav-home is-active" href="index.html" aria-current="page">
+        <svg class="site-nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <a class="site-nav-link" href="catalogo.html">Destacados</a>
+      <a class="site-nav-link" href="opiniones.html">Opiniones</a>
+      <a class="site-nav-link" href="preguntas-frecuentes.html">Preguntas</a>
+      <a id="header-cart-button" class="header-cart-button" href="cart.html" aria-label="Ir al carrito">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 5h2l1.6 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+        </svg>
+        <span>Carrito</span>
+        <strong id="header-cart-count">0</strong>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+      </button>
+      <a class="admin-access-button" href="index.html?admin-login=1" aria-label="Administrar catálogo" title="Administrar catálogo">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 15.25A3.25 3.25 0 1 0 12 8.75a3.25 3.25 0 0 0 0 6.5Z" />
+          <path d="m19.15 13.1.06-1.1-.06-1.1 2-1.55-1.9-3.3-2.38.96a8.4 8.4 0 0 0-1.9-1.1L14.62 3h-3.8l-.35 2.91a8.4 8.4 0 0 0-1.9 1.1l-2.38-.96-1.9 3.3 2 1.55a8.9 8.9 0 0 0 0 2.2l-2 1.55 1.9 3.3 2.38-.96a8.4 8.4 0 0 0 1.9 1.1l.35 2.91h3.8l.35-2.91a8.4 8.4 0 0 0 1.9-1.1l2.38.96 1.9-3.3-2-1.55Z" />
+        </svg>
+      </a>
+  </nav>
+
+  <main class="container">
+    <div class="viewer-column">
+      <!-- Visualizador Principal -->
+      <section class="viewer-card">
+        <div id="three-viewer" class="three-viewer" aria-label="Visor 3D"></div>
+
+        <!-- Imagen 2D (oculta por defecto al inicio) -->
+        <img id="image-viewer" src="" alt="Vista 2D de Zapatilla">
+
+        <!-- Reel (oculto por defecto al inicio) -->
+        <video id="video-viewer" autoplay muted loop playsinline preload="auto" poster="" aria-label="Reel del producto. Toca para reproducir o pausar.">
+          <source src="" type="video/mp4">
+        </video>
+
+        <!-- Superpuesto al visor, independiente de la vista activa. -->
+        <div id="social-proof-toast" class="social-proof-toast" hidden aria-hidden="true">
+          <span class="social-proof-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 8.5h14v11H5zM8 8.5V7a4 4 0 0 1 8 0v1.5M9 14l2 2 4-4"/></svg>
+          </span>
+          <p><strong id="social-proof-name"></strong><span> compró </span><b id="social-proof-product"></b></p>
+        </div>
+
+        <div id="store-visitors" class="store-visitors" aria-label="Personas visitando la tienda">
+          <span class="store-visitors-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M2.8 12s3.25-5.5 9.2-5.5 9.2 5.5 9.2 5.5-3.25 5.5-9.2 5.5S2.8 12 2.8 12Zm9.2 2.65A2.65 2.65 0 1 0 12 9.35a2.65 2.65 0 0 0 0 5.3Z"/></svg>
+          </span>
+          <p><strong id="store-visitors-count">0</strong><span> viendo</span></p>
+        </div>
+      </section>
+
+      <!-- Slider de Miniaturas -->
+      <div class="slider-container">
+        <p><strong>ELIGE EL COLOR :</strong></p>
+        <div id="slider-thumbnails" class="slider-thumbnails"></div>
+      </div>
+
+    <!-- Detalles del Producto -->
+    <section class="product-info">
+      <div class="promo-banner" aria-live="polite" hidden>
+        <div class="promo-offer">
+          <span class="promo-tag">AHORRA 30%</span>
+          <span class="promo-copy">¡Aprovecha la oferta!</span>
+        </div>
+        <div class="promo-timer" id="promo-timer">
+          <div class="time-box">
+            <span id="promo-days">00</span>
+            <small>D</small>
+          </div>
+          <div class="time-separator">:</div>
+          <div class="time-box">
+            <span id="promo-hours">02</span>
+            <small>H</small>
+          </div>
+          <div class="time-separator">:</div>
+          <div class="time-box">
+            <span id="promo-minutes">47</span>
+            <small>M</small>
+          </div>
+          <div class="time-separator">:</div>
+          <div class="time-box">
+            <span id="promo-seconds">00</span>
+            <small>S</small>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="product-title">Selecciona un producto</h2>
+      <p class="price" id="product-price">--</p>
+      <div class="product-purchase-row">
+        <span class="shipping-badge" aria-label="Envío gratis" hidden>
+          <span aria-hidden="true">🚚</span>
+          Envío gratis
+        </span>
+        <button id="cart-button" class="cart-button" type="button" aria-label="Abrir carrito">
+          <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3.5 4h2l1.4 9.1a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L20.5 7H7" />
+            <circle cx="9.2" cy="19" r="1.35" />
+            <circle cx="17.2" cy="19" r="1.35" />
+          </svg>
+          <span>Carrito</span>
+          <strong id="cart-count">0</strong>
+        </button>
+      </div>
+      <p class="description" hidden></p>
+      <button id="description-toggle" class="description-toggle" type="button" hidden>Ver más</button>
+
+      <div class="options-row">
+        <div class="option-group">
+          <label for="size-select">Talla</label>
+          <div class="chip-select">
+            <select id="size-select">
+              <option value="37">37 COL</option>
+              <option value="38">38 COL</option>
+              <option value="39">39 COL</option>
+              <option value="40" selected>40 COL</option>
+              <option value="41">41 COL</option>
+              <option value="42">42 COL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label>Cantidad</label>
+          <div class="quantity-stepper" aria-label="Selector de cantidad">
+            <button type="button" class="qty-btn" data-action="decrement" aria-label="Restar cantidad">−</button>
+            <div class="qty-display" id="quantity-value" aria-live="polite">1</div>
+            <button type="button" class="qty-btn" data-action="increment" aria-label="Sumar cantidad">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-total" aria-live="polite">
+        <span>Total del pedido</span>
+        <strong id="order-total-value">--</strong>
+      </div>
+      <p id="selection-message" class="selection-message" role="alert" hidden></p>
+
+      <button id="btn-whatsapp" class="btn-primary">
+        Agregar al carrito
+      </button>
+    </section>
+
+      <section id="featured-products" class="catalog-showcase catalog-showcase--responsive is-empty" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+          <span class="catalog-kicker">Productos destacados</span>
+          <h2 id="catalog-title">ESTO TE PUEDE GUSTAR!</h2>
+        </div>
+        <div id="product-catalog" class="product-catalog" aria-label="Seleccionar producto">
+          <span class="catalog-loading">Cargando catálogo...</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <section id="cart-section" class="cart-section" hidden aria-labelledby="cart-section-title">
+    <div class="cart-section-heading">
+      <div>
+        <span class="catalog-kicker">Compra</span>
+        <h2 id="cart-section-title">Tu carrito</h2>
+      </div>
+      <button id="close-cart-section" class="cart-section-close" type="button">Seguir comprando</button>
+    </div>
+    <div id="cart-summary" class="cart-summary" aria-live="polite"></div>
+  </section>
+
+  <div id="order-modal" class="order-modal" hidden>
+    <div class="order-modal-backdrop" data-close-order-modal></div>
+    <section class="order-dialog" role="dialog" aria-modal="true" aria-labelledby="order-dialog-title">
+      <button class="order-dialog-close" type="button" data-close-order-modal aria-label="Cerrar formulario">×</button>
+      <span class="order-eyebrow">Carrito de compras</span>
+      <h2 id="order-dialog-title">Revisa tu carrito</h2>
+      <p class="order-dialog-copy">Revisa tus productos y continúa cuando quieras realizar el pedido.</p>
+      <form id="order-form" class="order-form" hidden>
+        <label for="customer-name">Nombre completo</label>
+        <input id="customer-name" name="customer_name" type="text" autocomplete="name" required minlength="2" maxlength="120" placeholder="Tu nombre">
+        <label for="customer-phone">Teléfono</label>
+        <input id="customer-phone" name="customer_phone" type="tel" inputmode="numeric" autocomplete="tel" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="3001234567">
+        <label for="customer-email">Correo electrónico</label>
+        <input id="customer-email" name="customer_email" type="email" autocomplete="email" required maxlength="160" placeholder="tu-correo@ejemplo.com">
+        <label for="shipping-city">Ciudad</label>
+        <input id="shipping-city" name="shipping_city" type="text" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="Bogotá">
+        <label for="shipping-address">Dirección de envío</label>
+        <textarea id="shipping-address" name="shipping_address" autocomplete="street-address" required minlength="8" maxlength="240" rows="3" placeholder="Calle, número y barrio"></textarea>
+        <p id="order-form-message" class="order-form-message" role="alert"></p>
+        <button id="order-chat-button" class="btn-primary order-chat-button" type="submit">Enviar pedido por WhatsApp</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="cart-notification" class="cart-notification" role="status" aria-live="polite" hidden>
+    <span class="cart-notification-icon" aria-hidden="true">✓</span>
+    <strong>Producto agregado</strong>
+    <span id="cart-notification-text">El producto se agregó a tu carrito.</span>
+  </div>
+
+  <div id="description-modal" class="description-modal" hidden>
+    <div class="description-modal-backdrop" data-close-description></div>
+    <section class="description-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="description-modal-title">
+      <button class="description-modal-close" type="button" data-close-description aria-label="Cerrar contenido adicional">×</button>
+      <div class="description-modal-heading">
+        <span id="description-modal-logo-fallback" class="description-modal-logo-fallback" aria-hidden="true">B</span>
+        <img id="description-modal-logo" class="description-modal-logo" src="" alt="Logo de la tienda" hidden>
+        <div><span class="catalog-kicker">Contenido adicional</span><h2 id="description-modal-title">Detalles del producto</h2></div>
+      </div>
+      <div id="additional-content-slider" class="additional-content-slider" hidden>
+        <button type="button" data-additional-direction="previous" aria-label="Imagen anterior">‹</button>
+        <div class="additional-content-stage">
+          <img id="additional-content-image" src="" alt="Contenido adicional">
+          <span id="additional-content-counter" class="additional-content-counter"></span>
+        </div>
+        <button type="button" data-additional-direction="next" aria-label="Imagen siguiente">›</button>
+      </div>
+      <div id="additional-content-thumbnails" class="additional-content-thumbnails" aria-label="Seleccionar imagen adicional"></div>
+      <p id="description-modal-text"></p>
+    </section>
+  </div>
+
+  <div id="image-lightbox" class="image-lightbox" hidden>
+    <div class="image-lightbox-backdrop" data-close-lightbox></div>
+    <figure class="image-lightbox-dialog" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+      <button class="image-lightbox-close" type="button" data-close-lightbox aria-label="Cerrar imagen ampliada">×</button>
+      <img id="image-lightbox-view" src="" alt="Imagen ampliada del producto">
+    </figure>
+  </div>
+
+  <div id="admin-login-modal" class="admin-login-modal" hidden>
+    <div class="admin-login-backdrop" data-close-admin-login></div>
+    <section class="admin-login-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+      <button class="admin-login-close" type="button" data-close-admin-login aria-label="Cerrar acceso administrativo">×</button>
+      <span class="catalog-kicker">Acceso protegido</span>
+      <h2 id="admin-login-title">Administrar catálogo</h2>
+      <p>Ingresa tus credenciales para continuar.</p>
+      <form id="admin-login-form" class="admin-login-form">
+        <label for="admin-login-email">Correo electrónico</label>
+        <input id="admin-login-email" name="email" type="email" autocomplete="username" required>
+        <label for="admin-login-password">Contraseña</label>
+        <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required>
+        <p id="admin-login-message" class="admin-login-message" role="alert"></p>
+        <button class="btn-primary" type="submit">Ingresar al administrador</button>
+      </form>
+    </section>
+  </div>
+
+ <script src="config.js?v=1"></script>
+ <script src="favicon.js?v=1"></script>
+ <script type="module" src="app-with-api.js?v=110"></script>
+</body>
+</html>

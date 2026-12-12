@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title id="admin-page-title">Admin</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="admin.css?v=41">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-brand">
+      <span id="admin-store-logo-fallback" class="admin-store-logo-fallback" aria-hidden="true">B</span>
+      <img id="admin-store-logo" class="admin-store-logo" src="" alt="Logo de la tienda" hidden>
+      <div>
+        <span id="admin-store-name" class="eyebrow"></span>
+        <h1>Catálogo</h1>
+      </div>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+    </button>
+    <button id="admin-logout" class="button button-quiet" type="button">Cerrar sesión</button>
+    <a class="back-link" href="index.html">Abrir vitrina</a>
+  </header>
+
+  <main class="admin-layout">
+    <nav class="admin-nav" aria-label="Secciones del administrador">
+      <span class="admin-nav-label">Administración</span>
+      <button class="admin-nav-link is-active" type="button" data-admin-section="products" aria-current="page">Productos</button>
+      <button class="admin-nav-link" type="button" data-admin-section="orders">Pedidos</button>
+      <button class="admin-nav-link" type="button" data-admin-section="reviews">Opiniones</button>
+      <button class="admin-nav-link" type="button" data-admin-section="settings">Configuración</button>
+    </nav>
+
+    <section class="panel form-panel" data-admin-panel="products">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Producto</span>
+          <h2 id="form-title">Crear producto</h2>
+        </div>
+        <button id="cancel-edit" class="button button-quiet" type="button" hidden>Cancelar</button>
+      </div>
+      <form id="product-form" novalidate onsubmit="return false;">
+        <input id="product-db-id" type="hidden">
+        <input id="slug" name="slug" type="hidden">
+        <label>Nombre<input id="name" name="name" required placeholder="Urban Alpha - Modelo 01"></label>
+        <fieldset class="provider-fieldset">
+          <legend>Proveedor <small>(opcional)</small></legend>
+          <label>Nombre del proveedor<input id="provider-name" name="provider_name" type="text" maxlength="160" placeholder="Nombre de la empresa o contacto"></label>
+          <label>URL del producto en el proveedor<input id="provider-product-url" name="provider_product_url" type="url" maxlength="1000" placeholder="https://proveedor.com/producto"></label>
+          <label>WhatsApp del proveedor<input id="provider-whatsapp" name="provider_whatsapp" type="tel" inputmode="tel" maxlength="30" placeholder="573001234567"></label>
+          <small class="provider-help">Puedes registrar el enlace mayorista, el WhatsApp local o ambos. Incluye el código de país en WhatsApp.</small>
+        </fieldset>
+        <div class="price-currency-row">
+          <label>Moneda<select id="product-currency" name="currency" required>
+            <option value="COP">COP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select></label>
+          <label>Precio final<input id="price" name="price" type="text" inputmode="decimal" required placeholder="249.900" autocomplete="off"></label>
+        </div>
+        <fieldset class="promo-duration-fieldset">
+          <legend>Promoción del producto</legend>
+          <div class="promo-duration-grid">
+            <label>Días<input id="promo-days" name="promo_days" type="number" min="0" max="30" step="1" required value="0"></label>
+            <label>Horas<input id="promo-hours" name="promo_hours" type="number" min="0" max="23" step="1" required value="0"></label>
+            <label>Minutos<input id="promo-minutes" name="promo_minutes" type="number" min="0" max="59" step="1" required value="0"></label>
+            <label>Segundos<input id="promo-seconds" name="promo_seconds" type="number" min="0" max="59" step="1" required value="0"></label>
+          </div>
+          <label>Porcentaje de descuento (%)
+            <input id="promo-percentage" name="promo_percentage" type="number" min="0" max="100" step="1" required value="0">
+          </label>
+          <label class="checkbox-label"><input id="free-shipping" name="free_shipping" type="checkbox"> Mostrar etiqueta de envío gratis</label>
+          <label class="checkbox-label"><input id="promo-enabled" name="promo_enabled" type="checkbox"> Mostrar promoción para este producto</label>
+        </fieldset>
+        <label>Modelo 3D (.glb) <small>(opcional)</small><input id="model_file" name="model_file" type="file" accept=".glb,model/gltf-binary"></label>
+        <div id="model-preview" class="saved-model" aria-live="polite"></div>
+        <label>Imágenes del producto (máximo 5, al menos 1)<input id="image-files" type="file" accept="image/*" multiple></label>
+        <div id="image-previews" class="media-previews" aria-live="polite"></div>
+        <label>Video del producto<input id="video-file" type="file" accept="video/mp4,video/webm,video/quicktime"></label>
+        <div id="video-preview" class="video-preview"></div>
+        <label id="store-type-control">Tipo de tienda
+          <select id="store-type" required>
+            <option value="shoes">Zapatillas</option>
+            <option value="shirts">Playeras</option>
+            <option value="pants">Pantalones</option>
+            <option value="tech">Tecnología</option>
+            <option value="fashion">Moda y accesorios</option>
+            <option value="electronics">Electrónica</option>
+            <option value="computers">Computación</option>
+            <option value="phones">Celulares y tablets</option>
+            <option value="audio">Audio</option>
+            <option value="home">Hogar</option>
+            <option value="furniture">Muebles</option>
+            <option value="appliances">Electrodomésticos</option>
+            <option value="beauty">Belleza y cuidado personal</option>
+            <option value="health">Salud</option>
+            <option value="sports">Deportes y fitness</option>
+            <option value="toys">Juguetes y juegos</option>
+            <option value="baby">Bebés y niños</option>
+            <option value="automotive">Automóviles y motocicletas</option>
+            <option value="tools">Herramientas</option>
+            <option value="pets">Mascotas</option>
+            <option value="groceries">Alimentos y bebidas</option>
+            <option value="books">Libros y papelería</option>
+            <option value="office">Oficina</option>
+            <option value="jewelry">Joyería y relojes</option>
+            <option value="garden">Jardín</option>
+            <option value="travel">Viajes</option>
+            <option value="services">Servicios</option>
+            <option value="other">Otros</option>
+          </select>
+        </label>
+        <fieldset class="sizes-fieldset">
+          <legend id="sizes-legend">Tallas disponibles y stock</legend>
+          <p id="sizes-status" class="sizes-status">Configura el stock disponible.</p>
+          <div id="sizes-grid" class="sizes-grid"></div>
+        </fieldset>
+        <label>Descripción<textarea id="description" name="description" rows="4" placeholder="Descripción visible en la vitrina"></textarea></label>
+        <fieldset class="additional-content-fieldset">
+          <legend>Contenido adicional</legend>
+          <label>Texto adicional
+            <textarea id="additional-content-text" name="additional_content_text" rows="5" maxlength="4000" placeholder="Recomendaciones, materiales, cuidados o información adicional"></textarea>
+          </label>
+          <label>Imágenes adicionales (máximo 5)<input id="additional-image-files" type="file" accept="image/*" multiple></label>
+          <div id="additional-image-previews" class="media-previews" aria-live="polite"></div>
+        </fieldset>
+        <label class="checkbox-label"><input id="active" name="active" type="checkbox" checked> Producto visible en la vitrina</label>
+        <button class="button button-primary" type="submit"><span id="submit-label">Guardar todo</span></button>
+        <p id="form-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel catalog-panel" data-admin-panel="products">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Inventario</span>
+          <h2>Productos registrados</h2>
+        </div>
+        <div class="catalog-toolbar">
+          <label class="status-filter inventory-search">Buscar
+            <input id="product-search" type="search" placeholder="Nombre, product_id o slug" autocomplete="off">
+          </label>
+          <label class="status-filter">Categoría
+            <select id="product-category-filter" aria-label="Filtrar productos por categoría">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <button id="refresh-products" class="button button-quiet" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div id="catalog-status" class="catalog-status">Cargando productos...</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Producto</th><th>Precio</th><th>Tallas y stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="products-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel orders-panel" data-admin-panel="orders" hidden>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Ventas</span>
+          <h2>Pedidos recibidos</h2>
+        </div>
+        <div class="orders-toolbar">
+          <label class="status-filter">Estado
+            <select id="orders-status-filter">
+              <option value="">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="confirmed">Confirmados</option>
+              <option value="shipped">Enviados</option>
+              <option value="completed">Completados</option>
+              <option value="cancelled">Cancelados</option>
+            </select>
+          </label>
+          <button id="refresh-orders" class="button button-quiet" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div id="orders-status" class="catalog-status">Cargando pedidos...</div>
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead><tr><th>Pedido</th><th>Cliente y contacto</th><th>Ciudad y dirección</th><th>Producto</th><th>Detalle</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody id="orders-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel reviews-admin-panel" data-admin-panel="reviews" hidden>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Comunidad</span>
+          <h2>Calificaciones y comentarios</h2>
+        </div>
+        <div class="reviews-admin-toolbar">
+          <label class="status-filter">Estado
+            <select id="reviews-status-filter">
+              <option value="">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="approved">Publicados</option>
+              <option value="rejected">Rechazados</option>
+            </select>
+          </label>
+          <button id="refresh-reviews" class="button button-quiet" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div id="reviews-admin-status" class="catalog-status">Cargando opiniones...</div>
+      <div class="table-wrap">
+        <table class="reviews-admin-table">
+          <thead><tr><th>Producto</th><th>Cliente</th><th>Calificación</th><th>Comentario</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="reviews-admin-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel settings-panel" data-admin-panel="settings" hidden>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Configuración</span>
+          <h2>Vitrina y pedidos</h2>
+        </div>
+      </div>
+      <form id="settings-form">
+        <label>Nombre de la tienda
+          <input id="store-name" type="text" minlength="2" maxlength="80" placeholder="Opcional">
+        </label>
+        <label>Número de WhatsApp de destino
+          <input id="whatsapp-number" type="tel" inputmode="numeric" placeholder="573001234567" required>
+        </label>
+        <label>Logo de la tienda
+          <input id="store-logo-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+        </label>
+        <label class="checkbox-label"><input id="remove-store-logo" type="checkbox"> Quitar el logo actual</label>
+        <small class="settings-help">JPG, PNG, WEBP, AVIF o GIF. Tamaño máximo: 10 MB.</small>
+        <div id="store-logo-preview" class="store-logo-preview" aria-live="polite">Aún no has configurado un logo.</div>
+        <small class="settings-help">Incluye el código de país, sin espacios ni signos. Ejemplo: 573001234567.</small>
+        <button id="save-settings" class="button button-primary" type="submit">Guardar configuración</button>
+        <p id="store-settings-message" class="form-message" role="status"></p>
+      </form>
+      <form id="admin-create-form" class="admin-create-form">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Seguridad</span>
+            <h2>Crear administrador</h2>
+          </div>
+        </div>
+        <label>Nombre del administrador
+          <input name="name" type="text" minlength="2" maxlength="120" required placeholder="Nombre completo">
+        </label>
+        <label>Correo electrónico
+          <input name="email" type="email" maxlength="160" required placeholder="admin@tudominio.com">
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required placeholder="Mínimo 12 caracteres">
+        </label>
+        <label>Confirmar contraseña
+          <input name="password_confirmation" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+        </label>
+        <button class="button button-primary" type="submit">Crear administrador</button>
+        <p id="admin-create-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <div id="notification-modal" class="notification-modal" hidden>
+    <div class="notification-backdrop" data-close-notification></div>
+    <section class="notification-dialog" role="dialog" aria-modal="true" aria-labelledby="notification-title">
+      <button class="notification-close" type="button" data-close-notification aria-label="Cerrar notificación">×</button>
+      <span id="notification-icon" class="notification-icon" aria-hidden="true">!</span>
+      <p id="notification-label" class="eyebrow">Notificación</p>
+      <h2 id="notification-title">Mensaje</h2>
+      <p id="notification-text"></p>
+      <button class="button button-primary notification-confirm" type="button" data-close-notification>Entendido</button>
+    </section>
+  </div>
+  <div id="delete-modal" class="delete-modal" hidden>
+    <div class="delete-backdrop" data-close-delete></div>
+    <section class="delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <button class="notification-close" type="button" data-close-delete aria-label="Cerrar eliminación">×</button>
+      <span class="delete-icon" aria-hidden="true">!</span>
+      <p class="eyebrow delete-eyebrow">Acción permanente</p>
+      <h2 id="delete-title">Eliminar producto</h2>
+      <p id="delete-description">Esta acción eliminará el producto y sus archivos multimedia.</p>
+      <strong id="delete-product-name"></strong>
+      <p id="delete-impact" class="delete-impact" role="status" aria-live="polite">Pedidos relacionados: consultando… Carritos: se quitará al volver a cargar la tienda.</p>
+      <div class="delete-actions">
+        <button id="delete-cancel" class="button button-quiet" type="button">Cancelar</button>
+        <button id="delete-confirm" class="button button-danger" type="button" disabled>Eliminar definitivamente</button>
+      </div>
+    </section>
+  </div>
+  <div id="action-modal" class="action-modal" hidden>
+    <div class="action-backdrop" data-close-action></div>
+    <section class="action-dialog" role="dialog" aria-modal="true" aria-labelledby="action-title">
+      <button class="notification-close" type="button" data-close-action aria-label="Cerrar confirmación">×</button>
+      <span id="action-icon" class="action-icon" aria-hidden="true">?</span>
+      <p class="eyebrow">Confirmar acción</p>
+      <h2 id="action-title">Cambiar estado</h2>
+      <p id="action-text"></p>
+      <div class="action-buttons">
+        <button id="action-cancel" class="button button-quiet" type="button">Cancelar</button>
+        <button id="action-confirm" class="button button-primary" type="button">Confirmar</button>
+      </div>
+    </section>
+  </div>
+  <div id="provider-modal" class="provider-modal" hidden>
+    <div class="provider-modal-backdrop" data-close-provider></div>
+    <section class="provider-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="provider-modal-title" tabindex="-1">
+      <button id="provider-modal-close" class="notification-close" type="button" data-close-provider aria-label="Cerrar datos del proveedor">×</button>
+      <h2 id="provider-modal-title" class="sr-only">Proveedor e inventario</h2>
+      <div id="provider-modal-content"></div>
+    </section>
+  </div>
+  <script src="config.js?v=1"></script>
+  <script src="favicon.js?v=1"></script>
+  <script src="theme-control.js?v=2"></script>
+  <script src="admin.js?v=88"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preguntas frecuentes | Vitrina</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="styles.css?v=100">
+  <link rel="stylesheet" href="catalog-pages.css?v=10">
+  <link rel="stylesheet" href="faq-page.css?v=1">
+</head>
+<body class="faq-page">
+  <header class="page-header faq-header">
+    <div class="page-brand">
+      <span class="faq-brand-mark" aria-hidden="true">?</span>
+      <div>
+        <span class="catalog-kicker">Centro de ayuda</span>
+        <h1>Preguntas frecuentes</h1>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a class="site-nav-link site-nav-home" href="index.html">
+        <svg class="site-nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <a class="site-nav-link" href="catalogo.html">Destacados</a>
+      <a class="site-nav-link" href="opiniones.html">Opiniones</a>
+      <a class="site-nav-link is-active" href="preguntas-frecuentes.html" aria-current="page">Preguntas frecuentes</a>
+      <a id="header-cart-button" class="header-cart-button" href="cart.html" aria-label="Ir al carrito">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 5h2l1.6 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+        </svg>
+        <span>Carrito</span>
+        <strong id="header-cart-count">0</strong>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="faq-page-main">
+    <section class="faq-hero" aria-labelledby="faq-title">
+      <div>
+        <span class="catalog-kicker">Estamos para ayudarte</span>
+        <h2 id="faq-title">Resolvemos tus dudas antes y después de tu compra.</h2>
+        <p>Encuentra información clara sobre pedidos, pagos, envíos y el cuidado de tus productos.</p>
+      </div>
+      <span class="faq-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0-9-9 9.1 9.1 0 0 0 2.1 5.8L4.5 21l3.5-1.2A9 9 0 0 0 12 21Zm-2.1-11.5a2.2 2.2 0 1 1 3.8 1.5c-.9.9-1.7 1.3-1.7 2.8M12 16.7h.01"/></svg>
+      </span>
+    </section>
+
+    <nav class="faq-topic-links" aria-label="Temas de ayuda">
+      <a href="#pedidos">Pedidos</a>
+      <a href="#envios">Envíos</a>
+      <a href="#pagos">Pagos</a>
+      <a href="#cambios">Cambios y garantía</a>
+    </nav>
+
+    <div class="faq-groups">
+      <section id="pedidos" class="faq-group" aria-labelledby="pedidos-title">
+        <div class="faq-group-heading"><span class="faq-group-icon" aria-hidden="true">01</span><div><span class="catalog-kicker">Tu compra</span><h2 id="pedidos-title">Pedidos</h2></div></div>
+        <details class="faq-item" open>
+          <summary>¿Cómo hago un pedido?<span aria-hidden="true"></span></summary>
+          <p>Elige el producto y la talla o presentación disponible, agrégalo al carrito y completa tus datos de entrega. Antes de finalizar, confirmaremos contigo la información del pedido.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Puedo modificar o cancelar mi pedido?<span aria-hidden="true"></span></summary>
+          <p>Escríbenos lo antes posible con los datos de tu compra. Revisaremos si el pedido aún no ha sido despachado para ayudarte con el cambio o la cancelación.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo sé si un producto o talla está disponible?<span aria-hidden="true"></span></summary>
+          <p>Las opciones disponibles se muestran en cada producto. Si buscas una talla, color o referencia específica, consulta con nosotros antes de comprar para confirmar existencias.</p>
+        </details>
+      </section>
+
+      <section id="envios" class="faq-group" aria-labelledby="envios-title">
+        <div class="faq-group-heading"><span class="faq-group-icon" aria-hidden="true">02</span><div><span class="catalog-kicker">Entrega</span><h2 id="envios-title">Envíos y rastreo</h2></div></div>
+        <details class="faq-item">
+          <summary>¿Cuánto tarda el envío?<span aria-hidden="true"></span></summary>
+          <p>El tiempo depende de tu ciudad, la transportadora y la disponibilidad del producto. Al confirmar el pedido te informaremos el plazo estimado de entrega.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo puedo rastrear mi pedido?<span aria-hidden="true"></span></summary>
+          <p>Cuando tu compra sea despachada, recibirás la información disponible para seguir el envío. Conserva el número de pedido para que podamos ayudarte a revisarlo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Qué pasa si hay una novedad con la entrega?<span aria-hidden="true"></span></summary>
+          <p>Contáctanos con tu número de pedido y revisaremos el estado contigo. Te ayudaremos a gestionar cualquier inconveniente reportado durante el proceso de entrega.</p>
+        </details>
+      </section>
+
+      <section id="pagos" class="faq-group" aria-labelledby="pagos-title">
+        <div class="faq-group-heading"><span class="faq-group-icon" aria-hidden="true">03</span><div><span class="catalog-kicker">Compra segura</span><h2 id="pagos-title">Pagos</h2></div></div>
+        <details class="faq-item">
+          <summary>¿Cómo funciona el pago?<span aria-hidden="true"></span></summary>
+          <p>Al finalizar tu pedido te indicaremos los medios de pago disponibles y el paso a paso para confirmarlo. Verifica siempre los datos antes de realizar cualquier pago.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cuándo se confirma mi compra?<span aria-hidden="true"></span></summary>
+          <p>La compra queda confirmada cuando validamos tus datos, la disponibilidad del producto y el pago según el medio elegido. Te avisaremos antes del despacho.</p>
+        </details>
+      </section>
+
+      <section id="cambios" class="faq-group" aria-labelledby="cambios-title">
+        <div class="faq-group-heading"><span class="faq-group-icon" aria-hidden="true">04</span><div><span class="catalog-kicker">Acompañamiento</span><h2 id="cambios-title">Cambios y garantía</h2></div></div>
+        <details class="faq-item">
+          <summary>¿Puedo solicitar un cambio?<span aria-hidden="true"></span></summary>
+          <p>Cuéntanos tu caso y comparte los datos de la compra. Las condiciones y disponibilidad para un cambio se revisan según el producto, su estado y el momento de la solicitud.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo funciona la garantía?<span aria-hidden="true"></span></summary>
+          <p>Si identificas una novedad en tu producto, escríbenos con fotos claras, una descripción del caso y los datos de tu pedido. Evaluaremos la solicitud y te orientaremos sobre el proceso.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo cuido mi producto?<span aria-hidden="true"></span></summary>
+          <p>Recomendamos seguir las indicaciones del fabricante, evitar humedad o calor excesivo y limpiar con materiales adecuados para el tipo de producto. Así conservarás mejor su apariencia y funcionamiento.</p>
+        </details>
+      </section>
+    </div>
+
+    <aside class="faq-support-card" aria-labelledby="faq-support-title">
+      <div><span class="catalog-kicker">¿No encontraste tu respuesta?</span><h2 id="faq-support-title">Estamos listos para ayudarte.</h2><p>Ten a mano el nombre del producto o tu número de pedido para darte una respuesta más rápida.</p></div>
+      <a class="faq-support-link" href="index.html">Volver a la tienda</a>
+    </aside>
+  </main>
+
+  <script src="config.js?v=1"></script>
+  <script src="favicon.js?v=1"></script>
+  <script src="theme-control.js?v=3"></script>
+</body>
+</html>

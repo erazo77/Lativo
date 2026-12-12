@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | Vitrina</title>
+  <link rel="icon" href="./LOGO_BIGGERS.gif" type="image/gif">
+  <link rel="stylesheet" href="styles.css?v=100">
+  <link rel="stylesheet" href="catalog-pages.css?v=10">
+</head>
+<body class="catalog-page">
+  <header class="page-header">
+    <div class="page-brand">
+      <img id="catalog-store-logo" class="page-store-logo" src="" alt="Logo de la tienda" hidden>
+      <div><span class="catalog-kicker">Explora la colección</span><h1 id="catalog-store-name">Productos destacados</h1></div>
+    </div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a class="site-nav-link site-nav-home" href="index.html">
+        <svg class="site-nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <a class="site-nav-link is-active" href="catalogo.html" aria-current="page">Destacados</a>
+      <a class="site-nav-link" href="opiniones.html">Opiniones</a>
+      <a class="site-nav-link" href="preguntas-frecuentes.html">Preguntas frecuentes</a>
+      <a id="header-cart-button" class="header-cart-button" href="cart.html" aria-label="Ir al carrito">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 5h2l1.6 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+        </svg>
+        <span>Carrito</span>
+        <strong id="header-cart-count">0</strong>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo día" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+      </button>
+    </nav>
+  </header>
+  <main class="catalog-page-main">
+    <div class="catalog-layout">
+      <aside class="catalog-filters" aria-labelledby="catalog-filter-title">
+        <span class="catalog-kicker">Explora por categoría</span>
+        <h2 id="catalog-filter-title">Productos</h2>
+        <div id="catalog-category-list" class="catalog-category-list" aria-label="Filtrar productos por categoría"></div>
+      </aside>
+      <section class="catalog-results" aria-labelledby="catalog-results-title">
+        <div class="catalog-results-heading">
+          <div><span class="catalog-kicker">Colección</span><h2 id="catalog-results-title">Todos los productos</h2></div>
+          <p id="catalog-results-count" aria-live="polite"></p>
+        </div>
+        <label class="catalog-mobile-filter" for="catalog-category-select">Categoría
+          <select id="catalog-category-select"></select>
+        </label>
+        <div id="catalog-page-grid" class="catalog-page-grid" aria-live="polite"><p class="page-loading">Cargando productos...</p></div>
+      </section>
+    </div>
+  </main>
+  <script src="config.js?v=1"></script>
+  <script src="favicon.js?v=1"></script>
+  <script src="theme-control.js?v=3"></script>
+  <script src="catalog-page.js?v=2"></script>
+</body>
+</html>
