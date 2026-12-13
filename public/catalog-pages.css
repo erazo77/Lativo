@@ -1,8 +1,10 @@
 .catalog-page,.reviews-page{min-height:100vh;background:var(--color-background)}
 
-/* Alinea la navegación con el contenido de Catálogo y Opiniones. */
-.page-header .site-nav {
-  margin: 1.25rem 0 0 auto;
+/* Alinea la navegación con el contenido en escritorio; en móvil es fija y centrada. */
+@media (min-width: 768px) {
+  .page-header .site-nav {
+    margin: 1.25rem 0 0 auto;
+  }
 }
 
 /* Catálogo: filtros laterales en escritorio y selector compacto en móvil. */

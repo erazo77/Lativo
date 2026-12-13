@@ -659,6 +659,7 @@ videoFileInput.addEventListener('change', () => {
 
 function editProduct(product) {
   productBeingEdited = product;
+  cancelEdit.hidden = false;
   const productStoreType = STORE_TYPE_CONFIG[product.category]
     ? product.category
     : detectStoreTypeFromSizes(product.sizes || []);
@@ -720,7 +721,6 @@ function editProduct(product) {
   renderSizeInputs(productStoreType, product.sizes || []);
   document.getElementById('form-title').textContent = 'Editar producto';
   document.getElementById('submit-label').textContent = 'Actualizar producto';
-  cancelEdit.hidden = false;
   showMessage('');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
