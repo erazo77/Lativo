@@ -116,9 +116,9 @@ function applyTheme(theme) {
 }
 
 try {
-  applyTheme(localStorage.getItem('store-theme') || 'dark');
+  applyTheme(localStorage.getItem('store-theme') || 'light');
 } catch {
-  applyTheme('dark');
+  applyTheme('light');
 }
 
 themeToggle?.addEventListener('click', () => {
