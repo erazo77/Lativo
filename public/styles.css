@@ -3023,7 +3023,7 @@ header h1,
   width: max-content;
   max-width: calc(100% - 2rem);
   min-width: 0;
-  margin: 1.25rem max(1rem, calc((100% - 1180px) / 2)) 0 auto;
+  margin: 1.25rem auto 0;
   padding: .3rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -3555,16 +3555,24 @@ html {
     top: .35rem;
     z-index: 100;
     justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: .25rem;
     width: calc(100% - 1.5rem);
     max-width: none;
-    margin: 0 0 0 auto;
+    margin: .75rem auto 0;
     padding: .35rem .4rem;
     border-color: var(--color-border-strong);
     background: color-mix(in srgb, var(--color-panel) 92%, transparent);
     box-shadow: 0 8px 24px var(--color-shadow);
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     backdrop-filter: blur(12px);
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .site-nav-link {
@@ -3587,7 +3595,9 @@ html {
 
   .header-cart-button {
     gap: .25rem;
-    padding-inline: .55rem;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0;
     font-size: .66rem;
   }
 

@@ -25,11 +25,11 @@
     if (icon) icon.textContent = isLightTheme ? '☾' : '☀';
   }
 
-  let savedTheme = 'light';
+  let savedTheme = 'dark';
   try {
-    savedTheme = localStorage.getItem('store-theme') || 'light';
+    savedTheme = localStorage.getItem('store-theme') || 'dark';
   } catch {
-    // Usa el tema claro durante esta visita si el almacenamiento está bloqueado.
+    // Usa el tema oscuro durante esta visita si el almacenamiento está bloqueado.
   }
   applyTheme(savedTheme);
   updateCartCount();
